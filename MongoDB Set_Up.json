@@ -1,0 +1,58 @@
+MongoDB Connect with FireFlink.
+
+
+Pre Condition:
+
+1. OpenSSL - Should be installed in the Machine.
+2. Open CMD - Enter "openssl version", Enter
+
+✅ TrustStore (truststore.jks) → to trust MongoDB server cert
+✅ KeyStore (keystore.jks) → only if client authentication is required (Optional) 
+
+
+Pre Condition 2:
+
+1. Get "Connection Strings URL"
+2. Get "mongocertificateKeyFile.pem" File
+3. Get "mongodbCAFile.pem" File
+
+==>
+
+File Path -> Cmd
+
+Step 1
+
+Run against: "mongocertificateKeyFile.pem" File
+
+openssl pkcs12 -export ^
+-in "C:\Users\user\AppData\Roaming\mongoDB Certificates\mongocertificateKeyFile.pem" ^
+-out "C:\Users\user\AppData\Roaming\mongoDB Certificates\keystore.p12" ^
+-name mongo-client
+
+Output: keystore.jks
+
+Step 2 
+
+Run against: keystore.jks
+
+keytool -importkeystore ^
+-deststorepass changeit ^
+-destkeystore "C:\Users\user\AppData\Roaming\mongoDB Certificates\keystore.jks" ^
+-srckeystore "C:\Users\user\AppData\Roaming\mongoDB Certificates\keystore.p12" ^
+-srcstoretype PKCS12 ^
+-alias mongo-client
+
+Output: keystore [Certificate]
+
+Step 3
+
+Run against: mongodbCAFile.pem
+
+keytool -import -trustcacerts ^
+-alias mongoCA ^
+-file "C:\Users\user\AppData\Roaming\mongoDB Certificates\mongodbCAFile.pem" ^
+-keystore "C:\Users\user\AppData\Roaming\mongoDB Certificates\truststore.jks" ^
+-storepass changeit
+
+Output: truststore.jks
+
